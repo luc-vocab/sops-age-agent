@@ -13,12 +13,26 @@ there should be a way to lock / remove all private keys, or certain private keys
 
 The socket will be forwarded to the remote host using ssh. No need to implement anything specific for that in `sops-age-agent`.
 
+# Feature Details and questions/answers
+- the forwarded socket should have access to all unlocked keys.
+- other application running under my desktop UID should be allowed to access the unlocked keys.
+- we don't want to require root install, dedicated user acounts, SElinux support.
+- the desktop locking should not remove all unlocked keys. Just use the existing timeout.
+- github should just distribute a linux binary, no RPM
+- since we will use gnupg for decrypting age private keys, don't require a passphrase on the age keys.
+- we don't want to have an idle timeout. Just use the timeout when we load the age key into the agent, don't extend it.
+- Can every forwarded socket use every unlocked key? yes.
+- Are aliases mandatory? yes
+- Can multiple aliases reference one recipient? no
+- no ansible integration required for this project, it will be done later.
+
 # Dependencies
 install any software required using `sudo dnf`.
 
 # CICD and regression tests
-we should have ample regression tests verifying that the functionality is correct.
+we should have ample regression tests verifying that the functionality is correct. Include end-to-end tests.
 Use github actions that build the binary on github and make it available as a package.
+the github actions should run the end to end tests.
 
 # Security features
 the security features described in @SECURITY_FEATURES.md should be implemented.
