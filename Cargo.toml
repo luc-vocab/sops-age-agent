@@ -1,0 +1,29 @@
+[package]
+name = "sops-age-agent"
+version = "0.1.0"
+edition = "2024"
+default-run = "sops-age-agent"
+
+[dependencies]
+agent-linux = { path = "linux" }
+age = { version = "0.13", default-features = false, features = ["armor", "legacy"] }
+libc = "0.2"
+nix = { version = "0.31", features = ["socket", "uio", "user", "resource", "poll", "time", "fs", "signal"] }
+zeroize = "1"
+tonic = { version = "0.14", default-features = false, features=["server", "router", "codegen"] }
+prost = "0.14"
+tonic-prost = "0.14"
+tokio = { version = "1", features = ["rt", "net", "macros", "sync", "time"] }
+tokio-stream = { version = "0.1", features = ["net"] }
+
+[build-dependencies]
+tonic-prost-build = "0.14"
+[profile.dev]
+debug = 0
+[profile.release]
+strip = true
+
+[workspace]
+members = ["linux", "worker"]
+default-members = [".", "linux", "worker"]
+resolver = "3"

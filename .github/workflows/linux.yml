@@ -1,0 +1,63 @@
+name: Linux
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit,cargo-deny
+      - name: Test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y protobuf-compiler age openssh-server python3-grpcio python3-protobuf qemu-system-x86 busybox-static cpio linux-image-generic
+          curl -fsSL https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.linux.amd64 -o target-sops
+          echo "e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b  target-sops" | sha256sum -c -
+          chmod +x target-sops
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo audit
+      - run: cargo deny check advisories bans sources
+      - run: cargo test --locked --workspace
+      - run: cargo build --release --locked --workspace
+      - name: Test SOPS and OpenSSH
+        run: |
+          sudo mkdir -p /run/sshd
+          SOPS="$PWD/target-sops" BIN=target/release /usr/bin/python3 tests/e2e.py
+      - name: Test suspend and clock changes in QEMU
+        run: |
+          sudo cat "$(ls /boot/vmlinuz-*-generic | sort -V | tail -1)" > target/kernel
+          KERNEL="$PWD/target/kernel" BIN=target/release tests/clock-vm.sh
+      - name: Package tested binaries
+        run: |
+          tar -czf sops-age-agent-linux-x86_64.tar.gz README.md sops-age-agent.service -C target/release sops-age-agent sops-age-worker
+          sha256sum sops-age-agent-linux-x86_64.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sops-age-agent-linux-x86_64
+          path: |
+            sops-age-agent-linux-x86_64.tar.gz
+            SHA256SUMS
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: checks
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sops-age-agent-linux-x86_64
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes sops-age-agent-linux-x86_64.tar.gz SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

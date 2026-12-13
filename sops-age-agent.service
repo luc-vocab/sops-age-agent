@@ -1,0 +1,18 @@
+[Unit]
+Description=Temporary SOPS age key service
+
+[Service]
+ExecStart=%h/.local/bin/sops-age-agent serve
+KillMode=control-group
+Restart=on-failure
+RestartSec=2
+UMask=0077
+LimitCORE=0
+LimitMEMLOCK=8M
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=512M
+TasksMax=32
+
+[Install]
+WantedBy=default.target

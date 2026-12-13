@@ -1,0 +1,10 @@
+[package]
+name = "sops-age-worker"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+agent-linux = { path = "../linux" }
+age = { version = "0.13", default-features = false, features = ["armor", "legacy-decrypt"] }
+nix = { version = "0.31", features = ["resource"] }
+zeroize = "1"

@@ -1,0 +1,13 @@
+[package]
+name = "agent-linux"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+libc = "0.2"
+nix = { version = "0.31", features = ["resource", "time", "user"] }
+zeroize = "1"
+
+[[test]]
+name = "enforcement"
+harness = false
