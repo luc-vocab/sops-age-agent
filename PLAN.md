@@ -26,6 +26,8 @@ The socket will be forwarded to the remote host using ssh. No need to implement 
 - Can multiple aliases reference one recipient? no
 - no ansible integration required for this project, it will be done later.
 
+in case there are still unanswered question, pick the most logical choice.
+
 # Dependencies
 install any software required using `sudo dnf`.
 
