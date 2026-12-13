@@ -11,6 +11,8 @@ We also want to be able to register public keys along with some aliases, like `l
 there should be a way to list which keys are currently unlocked and for how long, with the aliases.
 there should be a way to lock / remove all private keys, or certain private keys only.
 
+The socket will be forwarded to the remote host using ssh. No need to implement anything specific for that in `sops-age-agent`.
+
 # Dependencies
 install any software required using `sudo dnf`.
 
